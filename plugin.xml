@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
+        id="cordova-plugin-diagnostics-viewer"
+        version="1.0.0">
+    
+    <name>Diagnostics Viewer</name>
+    <description>In-app viewer for device logs with configurable reporting</description>
+    <license>MIT</license>
+    <keywords>cordova,diagnostics,logs,viewer</keywords>
+    
+    <engines>
+        <engine name="cordova" version=">=9.0.0" />
+        <engine name="cordova-android" version=">=8.0.0" />
+        <engine name="cordova-ios" version=">=5.0.0" />
+    </engines>
+    
+    <!-- Dependencies -->
+    <!-- Use native logs plugin already present in project -->
+    <dependency id="cordova-plugin-native-logs" />
+    
+    <!-- JavaScript module -->
+    <js-module src="www/DiagnosticsViewer.js" name="DiagnosticsViewer">
+        <clobbers target="window.DiagnosticsViewer" />
+    </js-module>
+    
+    <!-- Platform-specific configurations -->
+    <platform name="ios">
+        <!-- iOS specific files would go here if needed -->
+    </platform>
+    
+    <platform name="android">
+        <!-- Android specific files would go here if needed -->
+    </platform>
+    
+</plugin>
