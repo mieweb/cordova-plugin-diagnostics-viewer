@@ -6,7 +6,7 @@ A lightweight, in-app viewer for device logs with configurable reporting functio
 
 - **In-app log viewer**: Modal overlay with scrollable textarea showing device logs
 - **Pure JavaScript UI**: Rendered in WebView, no native UI components required
-- **Editable logs**: Users can edit logs before sending
+- **Self-contained styling**: CSS automatically injected, no external files needed
 - **Configurable send handler**: Host app decides how to send logs (HTTP POST, email, etc.)
 - **Log redaction**: Optional callback to redact sensitive information
 - **Theme support**: CSS custom properties with Bootstrap integration

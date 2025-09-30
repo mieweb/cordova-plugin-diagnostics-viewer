@@ -1,6 +1,6 @@
 {
     "name": "cordova-plugin-diagnostics-viewer",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "In-app viewer for device logs with configurable reporting",
     "license": "MIT",
     "main": "www/DiagnosticsViewer.js",

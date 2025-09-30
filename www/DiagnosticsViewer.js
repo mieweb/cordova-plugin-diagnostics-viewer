@@ -90,6 +90,168 @@ const DiagnosticsViewer = {
   },
 
   /**
+   * Inject CSS styles directly into the document head
+   * @private
+   */
+  _injectCSS: function () {
+    const style = document.createElement('style');
+    style.id = 'diagnostics-viewer-stylesheet';
+    style.textContent = `
+/* Diagnostics Viewer Basic Theme (host-overridable)
+   Uses Bootstrap design tokens when present. Host apps can override any --diag-* variable
+   or provide additional classes.
+*/
+:root {
+  --diag-overlay-bg: rgba(0,0,0,0.55);
+  --diag-bg: var(--bs-body-bg, #fff);
+  --diag-surface: var(--bs-body-bg, #fff);
+  --diag-surface-alt: var(--bs-tertiary-bg, #f8f9fa);
+  --diag-border: var(--bs-border-color, #dfe3e6);
+  --diag-border-subtle: var(--bs-border-color-translucent, rgba(0,0,0,0.06));
+  --diag-text: var(--bs-body-color, #212529);
+  --diag-text-muted: var(--bs-secondary-color, #6c757d);
+  --diag-accent: var(--bs-primary, #27AAE1);
+  --diag-accent-contrast: #fff;
+  --diag-radius: var(--bs-border-radius-lg, 16px);
+  --diag-radius-sm: var(--bs-border-radius, 8px);
+  --diag-shadow: 0 8px 32px rgba(0,0,0,0.25);
+  --diag-shadow-inner: inset 0 1px 3px rgba(0,0,0,0.08);
+  --diag-font-stack: var(--bs-font-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif);
+  --diag-font-mono: 'SF Mono', 'SFMono-Regular', Menlo, Monaco, Consolas, 'Cascadia Code', monospace;
+  --diag-log-font-size: 13px;
+  --diag-spacing-xs: 4px;
+  --diag-spacing-sm: 8px;
+  --diag-spacing: 16px;
+  --diag-spacing-lg: 20px;
+  --diag-btn-bg: var(--diag-surface-alt);
+  --diag-btn-bg-hover: color-mix(in srgb, var(--diag-btn-bg) 90%, black 10%);
+  --diag-btn-border: var(--diag-border);
+  --diag-btn-text: var(--diag-text);
+  --diag-btn-primary-bg: var(--diag-accent);
+  --diag-btn-primary-bg-hover: color-mix(in srgb, var(--diag-accent) 88%, black 12%);
+  --diag-btn-primary-text: var(--diag-accent-contrast);
+  --diag-btn-ghost-bg: transparent;
+  --diag-btn-ghost-bg-hover: rgba(0,0,0,0.05);
+  --diag-focus-ring: 0 0 0 3px rgba(39,170,225,0.35);
+  --diag-meta-bg: var(--bs-tertiary-bg, rgba(108,117,125,0.08));
+  --diag-stats-bg: var(--bs-tertiary-bg, rgba(0,0,0,0.03));
+}
+
+[data-bs-theme='dark'] {
+  --diag-overlay-bg: rgba(0,0,0,0.7);
+  --diag-surface: var(--bs-body-bg, #1f2125);
+  --diag-surface-alt: var(--bs-tertiary-bg, #25282d);
+  --diag-border: var(--bs-border-color, #353b44);
+  --diag-border-subtle: rgba(255,255,255,0.08);
+  --diag-text: var(--bs-body-color, #f3f4f6);
+  --diag-text-muted: var(--bs-secondary-color, #9ca3af);
+  --diag-shadow: 0 12px 48px rgba(0,0,0,0.6);
+  --diag-btn-bg: var(--diag-surface-alt);
+  --diag-btn-bg-hover: color-mix(in srgb, var(--diag-btn-bg) 90%, white 10%);
+  --diag-btn-border: var(--diag-border);
+  --diag-btn-text: var(--diag-text);
+  --diag-btn-primary-bg-hover: color-mix(in srgb, var(--diag-accent) 80%, black 20%);
+  --diag-btn-ghost-bg-hover: rgba(255,255,255,0.07);
+  --diag-meta-bg: rgba(255,255,255,0.05);
+  --diag-stats-bg: rgba(255,255,255,0.04);
+}
+
+/* Overlay */
+#diagnostics-viewer-modal.diag-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  /* set above bootstrap modal (1055) but below toast (1090) */
+  z-index: 1060;
+  background: var(--diag-overlay-bg);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  font-family: var(--diag-font-stack);
+}
+
+/* Shell */
+#diagnostics-shell.diag-shell {
+  margin: var(--diag-spacing-lg) auto;
+  padding: 0;
+  width: calc(100% - 40px);
+  max-width: 900px;
+  height: calc(100vh - 40px);
+  max-height: 600px;
+  background: var(--diag-surface);
+  border-radius: var(--diag-radius);
+  box-shadow: var(--diag-shadow), 0 0 0 1px var(--diag-border-subtle);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  animation: diag-slide-up 0.25s ease-out;
+}
+
+@keyframes diag-slide-up { from { opacity:0; transform: translateY(20px);} to { opacity:1; transform: translateY(0);} }
+
+/* Header */
+#diagnostics-shell .diag-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--diag-border);
+  background: var(--diag-surface-alt);
+  flex-shrink: 0;
+}
+.diag-title { margin:0; font-size: 1.1rem; font-weight:600; color: var(--diag-text); letter-spacing: -0.25px; }
+
+/* Body */
+#diagnostics-shell .diag-body { flex:1; display:flex; flex-direction:column; min-height:0; gap: 12px; padding: 16px 20px; }
+
+#diagnostics-meta { font-size: 12px; line-height:1.4; padding:10px 14px; border-radius: var(--diag-radius-sm); background: var(--diag-meta-bg); color: var(--diag-text-muted); font-family: var(--diag-font-stack); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+
+#diagnostics-log-wrapper { flex:1; display:flex; flex-direction:column; min-height:0; border:1px solid var(--diag-border); border-radius: var(--diag-radius-sm); background: var(--diag-surface); box-shadow: var(--diag-shadow-inner); position:relative; }
+#diagnostics-logs-pre { margin:0; padding:12px 14px; flex:1; overflow:auto; font-family: var(--diag-font-mono); font-size: var(--diag-log-font-size); line-height:1.5; white-space:pre; background: transparent; color: var(--diag-text); }
+
+#diagnostics-stats { font-size: 11px; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; padding:6px 10px; border-radius: var(--diag-radius-sm); background: var(--diag-stats-bg); color: var(--diag-text-muted); display:flex; align-items:center; gap: 12px; flex-shrink:0; }
+
+/* Footer */
+#diagnostics-shell .diag-footer { display:flex; gap:8px; justify-content:flex-end; padding: 14px 20px; border-top:1px solid var(--diag-border); background: var(--diag-surface-alt); flex-shrink:0; }
+
+/* Buttons */
+.diag-btn { appearance:none; border:1px solid var(--diag-btn-border); background: var(--diag-btn-bg); color: var(--diag-btn-text); padding:8px 18px; font-size:14px; font-weight:500; border-radius: var(--diag-radius-sm); cursor:pointer; display:inline-flex; align-items:center; gap:6px; line-height:1.2; transition: background-color .18s ease, box-shadow .18s ease, transform .15s ease, color .18s ease; }
+.diag-btn:hover { background: var(--diag-btn-bg-hover); }
+.diag-btn:focus-visible { outline:none; box-shadow: var(--diag-focus-ring); }
+.diag-btn:active { transform: translateY(1px); }
+
+.diag-btn-primary { background: var(--diag-btn-primary-bg); color: var(--diag-btn-primary-text); border:1px solid var(--diag-btn-primary-bg); }
+.diag-btn-primary:hover { background: var(--diag-btn-primary-bg-hover); }
+
+.diag-btn-ghost { background: var(--diag-btn-ghost-bg); border:1px solid transparent; }
+.diag-btn-ghost:hover { background: var(--diag-btn-ghost-bg-hover); }
+
+.diag-btn-secondary { /* semantic variant; host may override */ --diag-btn-secondary-marker: 1; }
+
+/* Close (X) */
+.diag-btn-close { background:transparent; border:0; font-size:20px; line-height:1; width:32px; height:32px; border-radius:50%; cursor:pointer; color: var(--diag-text-muted); display:flex; align-items:center; justify-content:center; transition: background-color .18s ease, transform .2s ease; }
+.diag-btn-close:hover { background: var(--diag-btn-ghost-bg-hover); color: var(--diag-text); transform: rotate(90deg); }
+.diag-btn-close:focus-visible { outline:none; box-shadow: var(--diag-focus-ring); }
+
+/* Scrollbar (localized) */
+#diagnostics-logs-pre::-webkit-scrollbar { width:10px; }
+#diagnostics-logs-pre::-webkit-scrollbar-track { background: transparent; }
+#diagnostics-logs-pre::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.25); border-radius: 6px; }
+[data-bs-theme='dark'] #diagnostics-logs-pre::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.25); }
+
+/* Utility */
+.diag-hidden { display:none !important; }
+
+/* Fancy optional accent avatar (kept for backwards compatibility if host adds) */
+.diag-icon-box { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; background: linear-gradient(135deg, var(--diag-accent) 0%, color-mix(in srgb, var(--diag-accent) 80%, #764ba2) 100%); color: #fff; font-size:14px; font-weight:600; box-shadow: 0 4px 12px color-mix(in srgb, var(--diag-accent) 55%, transparent); }
+
+/* Host can disable shadow via class */
+.diag-no-shadow { box-shadow:none !important; }
+`;
+    document.head.appendChild(style);
+  },
+
+  /**
    * Create the modal HTML structure
    * @private
    */
@@ -97,14 +259,7 @@ const DiagnosticsViewer = {
     if (this.modal) { return; }
     // ensure stylesheet is loaded once
     if (!document.getElementById('diagnostics-viewer-stylesheet')) {
-      try {
-        var link = document.createElement('link');
-        link.id = 'diagnostics-viewer-stylesheet';
-        link.rel = 'stylesheet';
-        // relative path (same folder) – host can replace or inline bundle
-        link.href = 'diagnostics-viewer.css';
-        document.head.appendChild(link);
-      } catch { /* ignore */ }
+      this._injectCSS();
     }
     const modalDiv = document.createElement('div');
     modalDiv.id = 'diagnostics-viewer-modal';
